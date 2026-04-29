@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>One Piece Arc Quiz</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg,#0b0f19,#1e293b);
+    color: white;
+    text-align: center;
+}
+
+.card {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 15px;
+    margin: 40px auto;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+select, input {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 10px;
+    width: 80%;
+    font-size: 16px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #38bdf8;
+    color: black;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #0ea5e9;
+    transform: scale(1.05);
+}
+
+.correct { color: #22c55e; }
+.wrong { color: #ef4444; }
+</style>
+</head>
+
+<body>
+
+<h1>🏴‍☠️ Arc Quiz</h1>
+
+<div id="game"></div>
+
+<script>
+
+/* ===== DATEN ===== */
+const data = [
+{ title:"Ein Junge träumt vom Piratenleben", arc:"East Blue", ep:1 },
+{ title:"Ein Schwertkämpfer wird Teil der Crew", arc:"East Blue", ep:24 },
+
+{ title:"Ein Königreich steht vor dem Untergang", arc:"Alabasta", ep:92 },
+{ title:"Ein Kampf entscheidet über das Schicksal eines Landes", arc:"Alabasta", ep:110 },
+
+{ title:"Eine Insel über den Wolken erscheint", arc:"Skypiea", ep:153 },
+
+{ title:"Ein Streit zerreißt die Crew", arc:"Water 7", ep:236 },
+
+{ title:"Ein Angriff auf die Weltregierung beginnt", arc:"Enies Lobby", ep:278 },
+
+{ title:"Ein Geisterschiff taucht im Nebel auf", arc:"Thriller Bark", ep:337 },
+
+{ title:"Die Hinrichtung wird vorbereitet", arc:"Marineford", ep:457 },
+
+{ title:"Ein Tyrann kontrolliert ein Königreich", arc:"Dressrosa", ep:629 },
+
+{ title:"Eine gefährliche Hochzeit steht bevor", arc:"Whole Cake Island", ep:825 },
+
+{ title:"Ein isoliertes Land wird betreten", arc:"Wano", ep:892 },
+
+{ title:"Eine Insel der Zukunft wird entdeckt", arc:"Egghead", ep:1089 }
+];
+
+/* ===== VARS ===== */
+let arcs = [...new Set(data.map(d => d.arc))];
+let questions = [];
+let current = 0;
+let answers = [];
+let highscore = localStorage.getItem("arc_highscore") || 0;
+
+/* ===== START ===== */
+startGame();
+
+function startGame() {
+    answers = [];
+    current = 0;
+
+    if (data.length < 5) {
+        alert("Du brauchst mindestens 5 Folgen!");
+        return;
+    }
+
+    let shuffled = [...data].sort(() => Math.random() - 0.5);
+    questions = shuffled.slice(0, 5);
+
+    showQuestion();
+}
+
+/* ===== FRAGE ===== */
+function showQuestion() {
+    let q = questions[current];
+
+    document.getElementById("game").innerHTML = `
+        <div class="card">
+            <h3>Frage ${current+1}/5</h3>
+            <p>${q.title}</p>
+
+            <select id="arc">
+                ${arcs.map(a => `<option>${a}</option>`).join("")}
+            </select>
+
+            <br>
+
+            <input id="ep" type="number" placeholder="Episodennummer (optional)">
+
+            <br>
+
+            <button onclick="next()">Weiter</button>
+        </div>
+    `;
+}
+
+/* ===== NEXT ===== */
+function next() {
+    let arc = document.getElementById("arc").value;
+    let ep = document.getElementById("ep").value;
+
+    answers.push({
+        q: questions[current],
+        userArc: arc,
+        userEp: ep
+    });
+
+    current++;
+
+    if (current < 5) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+/* ===== RESULT ===== */
+function showResult() {
+    let score = 0;
+    let html = "<h2>Ergebnis</h2>";
+
+    answers.forEach(a => {
+        let correctArc = a.userArc === a.q.arc;
+        let correctEp = parseInt(a.userEp) === a.q.ep;
+
+        if (correctArc) score += 1;
+        if (correctEp) score += 1;
+
+        html += `
+        <p class="${correctArc ? 'correct':'wrong'}">
+            ${a.q.title}<br>
+            Dein Arc: ${a.userArc} | Richtig: ${a.q.arc}
+        </p>
+        <p class="${correctEp ? 'correct':'wrong'}">
+            Deine Episode: ${a.userEp || '-'} | Richtig: ${a.q.ep}
+        </p>
+        <hr>
+        `;
+    });
+
+    if (score > highscore) {
+        localStorage.setItem("arc_highscore", score);
+        highscore = score;
+    }
+
+    html += `
+        <h3>Punkte: ${score}/10</h3>
+        <p>Highscore: ${highscore}</p>
+        <button onclick="location.reload()">Neu starten</button>
+    `;
+
+    document.getElementById("game").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
